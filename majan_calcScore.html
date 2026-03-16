@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Test Page</title>
+	<style>
+		h1 { color: #1b4f72; margin:0 0 12px 0; }
+
+		/* レイアウトのベース */
+		body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f5f7fa; color:#233; padding:20px; }
+		div > div { max-width: 980px; margin: 0 auto; }
+
+		/* setting と players-table の間の余白 */
+		#setting { background: #fff; padding:12px; border-radius:8px; box-shadow: 0 1px 4px rgba(20,30,40,0.06); margin-bottom: 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+
+		#member-btns { display:flex; justify-content:flex-start; gap:10px; }
+		#member-btns button { padding:8px 14px; font-size:0.95rem; min-width:44px; cursor:pointer; border-radius:6px; border:1px solid #c7d3df; background:#f8fbff; }
+		#member-btns button:hover { background:#eaf3ff; }
+
+		/* Uma 入力だけ小さくする */
+		#setting input[id^="Uma"] { width:72px; padding:6px 8px; font-size:0.9rem; border:1px solid #d6dee7; border-radius:6px; }
+		#setting input[type="number"] { width:120px; padding:6px 8px; border:1px solid #d6dee7; border-radius:6px; }
+
+		/* flex 内で確実に改行させるためのブレーカー */
+		.flex-break { flex-basis: 100%; height: 0; width: 0; }
+
+		/* テーブルスタイル */
+		.table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+		#players-table { width:100%; min-width:640px; border-collapse:separate; border-spacing:0; background:#fff; border-radius:8px; box-shadow: 0 2px 8px rgba(20,30,40,0.06); }
+		#players-table td { vertical-align:middle; padding:10px; border-bottom:1px solid #eef2f6; }
+		#players-table tr:first-child td { background:#f7fbff; font-weight:600; }
+		#players-table input[type="text"], #players-table input[type="number"] { width:100%; box-sizing:border-box; padding:8px; border-radius:6px; border:1px solid #e0e6eb; }
+		#players-table .top-container { min-height: 28px; display:flex; align-items:center; }
+		.row-num { font-weight: 700; margin-right:8px; color:#1b4f72; }
+
+		/* ボタン */
+		#add, #calcscore { margin-top:12px; padding:10px 16px; border-radius:8px; border: none; background: linear-gradient(180deg,#3a8bd8,#2b6fb0); color:#fff; cursor:pointer; box-shadow: 0 2px 6px rgba(43,111,176,0.18); }
+		#add { background: linear-gradient(180deg,#4caf50,#3b8b3b); margin-right:8px; }
+		#add:hover, #calcscore:hover { filter:brightness(0.98); }
+
+		/* Delete ボタン小さめに */
+		#players-table button { padding:6px 8px; font-size:0.85rem; border-radius:6px; border:1px solid #ecdcdc; background:#fff; cursor:pointer; }
+
+		/* 結果表示 */
+		#results { margin-top:14px; background:#fff; padding:10px 12px; border-radius:8px; border:1px solid #e9eef3; color:#123; }
+
+		/* レスポンシブ */
+		@media (max-width:640px) {
+			#setting { padding:10px; }
+			#setting input[type="number"] { width:100%; }
+			/* モバイルでタップ領域を確保 */
+			#member-btns button, #add, #calcscore { padding:12px 14px; font-size:1rem; }
+			#players-table { min-width:480px; }
+		}
+	</style>
+</head>
+
+<body>
+	<h1>Hello Html</h1>
+	<div>
+		<div id="setting">
+			<div id="member-btns">
+				<button id="yonma" type="button">4</button>
+				<button id="sanma" type="button">3</button>
+			</div>
+			<div class="flex-break"></div>
+			<input type="number" id="Uma1" placeholder="1st" value="20">
+			<input type="number" id="Uma2" placeholder="2nd" value="10">
+			<input type="number" id="Uma3" placeholder="3rd" value="-10">
+			<input type="number" id="Uma4" placeholder="4th" value="-20">
+			<div class="flex-break"></div>
+			<input type="number" id="scorerate" placeholder="score rate/1000" value="50">
+			<input type="number" id="chiprate" placeholder="chiprate" value="300"><br>
+			<input type="number" id="initscore" placeholder="init score" value="25000">
+			<input type="number" id="repay" placeholder="repay score" value="30000"><br>
+		</div>
+		<!-- 表を横スクロール可能にするラッパー -->
+		<div class="table-wrapper">
+			<!-- 表形式: 1行目=player, 2行目=score, 3行目=chip (各列がプレイヤー) -->
+			<table id="players-table" border="1" cellpadding="6" cellspacing="0">
+			<tr>
+				<td><input type="text" id="player1" placeholder="player1"></td>
+				<td><input type="text" id="player2" placeholder="player2"></td>
+				<td><input type="text" id="player3" placeholder="player3"></td>
+				<td><input type="text" id="player4" placeholder="player4"></td>
+			</tr>
+			<tr>
+				<td><input type="number" id="score1_p1" placeholder="score"></td>
+				<td><input type="number" id="score1_p2" placeholder="score"></td>
+				<td><input type="number" id="score1_p3" placeholder="score"></td>
+				<td><input type="number" id="score1_p4" placeholder="score"></td>
+			</tr>
+			<tr>
+				<td><input type="number" id="chip1_p1" placeholder="chip"></td>
+				<td><input type="number" id="chip1_p2" placeholder="chip"></td>
+				<td><input type="number" id="chip1_p3" placeholder="chip"></td>
+				<td><input type="number" id="chip1_p4" placeholder="chip"></td>
+			</tr>
+			</table>
+		</div>
+		<button id="add">Add</button>
+		<button id="calcscore">calc</button>
+		<div id="results" style="white-space:pre-wrap;margin-top:10px"></div>
+	</div>
+	<script>
+	(function(){
+		var table = document.getElementById('players-table');
+		var addBtn = document.getElementById('add');
+		var yonmaBtn = document.getElementById('yonma');
+		var sanmaBtn = document.getElementById('sanma');
+		var calcBtn = document.getElementById('calcscore');
+
+		// 現在のプレイヤー数は最初の行のセル数で決める
+		var playerCount = table.rows[0].querySelectorAll('input').length || 4;
+		var gameCount = 0; // score 行の個数（スナップショット時に設定）
+
+		function snapshot() {
+			var players = [];
+			var scores = [];
+			var chips = [];
+			Array.from(table.rows).forEach(function(row){
+				var inp = row.querySelector('input');
+				if (!inp) return;
+				var id = inp.id || '';
+				if (id.indexOf('player') === 0) {
+					players = Array.from(row.querySelectorAll('input')).map(function(i){ return i.value; });
+				} else if (id.indexOf('score') === 0) {
+					scores.push( Array.from(row.querySelectorAll('input')).map(function(i){ return i.value; }) );
+				} else if (id.indexOf('chip') === 0) {
+					chips = Array.from(row.querySelectorAll('input')).map(function(i){ return i.value; });
+				}
+			});
+			return {players: players, scores: scores, chips: chips};
+		}
+
+		function getSettings() {
+			return {
+				uma: [parseFloat(document.getElementById('Uma1').value) || 0,
+				      parseFloat(document.getElementById('Uma2').value) || 0,
+				      parseFloat(document.getElementById('Uma3').value) || 0,
+				      parseFloat(document.getElementById('Uma4').value) || 0],
+				scoreRate: parseFloat(document.getElementById('scorerate').value) || 0,
+				chipRate: parseFloat(document.getElementById('chiprate').value) || 0,
+				initScore: parseFloat(document.getElementById('initscore').value) || 0,
+				repay: parseFloat(document.getElementById('repay').value) || 0
+			};
+		
+		}
+
+		// Uma 入力の表示数を切り替える（count = 3 or 4）
+		function setUmaInputs(count){
+			for (var i = 1; i <= 4; i++){
+				var el = document.getElementById('Uma' + i);
+				if (!el) continue;
+				el.style.display = (i <= count) ? 'inline-block' : 'none';
+			}
+		}
+		
+		function rebuildTable(newCount) {
+			var snap = snapshot();
+			playerCount = newCount;
+			// clear table
+			table.innerHTML = '';
+
+			// player row
+			var prow = document.createElement('tr');
+			for (var i = 1; i <= playerCount; i++) {
+				var td = document.createElement('td');
+				var inp = document.createElement('input');
+				inp.type = 'text';
+				inp.id = 'player' + i;
+				inp.placeholder = 'player' + i;
+				if (snap.players[i-1]) inp.value = snap.players[i-1];
+				td.appendChild(inp);
+				prow.appendChild(td);
+			}
+			table.appendChild(prow);
+
+			// existing score rows: 各行の1列目に top-container を置き、他列にも空の top-container を作ることで縦位置を揃える
+			for (var r = 0; r < snap.scores.length; r++) {
+				(function(index){
+					var scoreRow = document.createElement('tr');
+					for (var c = 1; c <= playerCount; c++) {
+						var td = document.createElement('td');
+						var topDiv = document.createElement('div');
+						topDiv.className = 'top-container';
+						if (c === 1) {
+							var numSpan = document.createElement('span'); numSpan.className = 'row-num'; numSpan.textContent = String(index + 1);
+							topDiv.appendChild(numSpan);
+							var delBtn = document.createElement('button'); delBtn.type='button'; delBtn.textContent=' Delete'; delBtn.style.marginLeft='8px';
+							delBtn.addEventListener('click', function(){ if (scoreRow.parentNode) scoreRow.parentNode.removeChild(scoreRow); renumber(); });
+							topDiv.appendChild(delBtn);
+						}
+						td.appendChild(topDiv);
+						var inp = document.createElement('input'); inp.type = 'number'; inp.id = 'score' + (index+1) + '_p' + c; inp.placeholder = 'score';
+						if (snap.scores[index] && typeof snap.scores[index][c-1] !== 'undefined') inp.value = snap.scores[index][c-1];
+						td.appendChild(inp);
+						scoreRow.appendChild(td);
+					}
+					table.appendChild(scoreRow);
+				})(r);
+			}
+
+			// update gameCount
+			gameCount = snap.scores.length || 0;
+
+			// chip row (single, always at bottom)
+			var crow = document.createElement('tr');
+			for (var i = 1; i <= playerCount; i++) {
+				var td = document.createElement('td');
+				var inp = document.createElement('input'); inp.type = 'number'; inp.id = 'chip1_p' + i; inp.placeholder = 'chip';
+				if (snap.chips && typeof snap.chips[i-1] !== 'undefined') inp.value = snap.chips[i-1];
+				td.appendChild(inp);
+				crow.appendChild(td);
+			}
+			table.appendChild(crow);
+		}
+
+		// 番号を再割り当て（表示中の行を順に 1..N にする）
+		function renumber(){
+			var spans = table.querySelectorAll('.row-num');
+			spans.forEach(function(s, i){ s.textContent = String(i + 1); });
+		}
+
+		// Add ボタン処理を関数化: addScoreRow()
+		function addScoreRow(){
+			gameCount += 1; var n = gameCount;
+			// スコア行（1列目に上部コンテナ: 番号 + Delete、その下に score 入力）
+			var scoreRow = document.createElement('tr');
+			for (var i = 1; i <= playerCount; i++) {
+				var td = document.createElement('td');
+				var topDiv = document.createElement('div'); topDiv.className = 'top-container';
+				if (i === 1) {
+					var numSpan = document.createElement('span'); numSpan.className = 'row-num'; numSpan.textContent = '';
+					topDiv.appendChild(numSpan);
+					var delBtn = document.createElement('button'); delBtn.type='button'; delBtn.textContent=' Delete'; delBtn.style.marginLeft='8px';
+					delBtn.addEventListener('click', function(){ if (scoreRow.parentNode) scoreRow.parentNode.removeChild(scoreRow); renumber(); });
+					topDiv.appendChild(delBtn);
+				}
+				td.appendChild(topDiv);
+				var inp = document.createElement('input'); inp.type = 'number'; inp.id = 'score' + n + '_p' + i; inp.placeholder = 'score';
+				td.appendChild(inp);
+				scoreRow.appendChild(td);
+			}
+			// chip 行の前に挿入（chip 行は常に最後）
+			var rows = table.rows; var chipRow = rows[rows.length-1];
+			if (chipRow && chipRow.querySelector('input') && (chipRow.querySelector('input').id.indexOf('chip') === 0)) {
+				chipRow.parentNode.insertBefore(scoreRow, chipRow);
+			} else {
+				table.appendChild(scoreRow);
+			}
+			renumber();
+		}
+
+		// 集計処理のテンプレート
+		function calculateScores(){
+			// 各行を (score - repay)/1000 に変換して保存済みの orgScores から
+			// プレイヤー毎の合計を算出し、上位から Uma を割り当てて最終スコアを作る
+			var snap = snapshot();
+			var settings = getSettings();
+			var pCount = (snap.players && snap.players.length) || playerCount;
+			var scoreGold = [];
+			var chipGold = [];
+			var totalGold = [];
+			var oka = (settings.repay - settings.initScore)*4 / 1000;
+
+			// orgScores[row][player] を作成
+			var orgScores = [];
+			var finalScores = [];
+			var finalSums = [];
+			for (var r = 0; r < (snap.scores || []).length; r++) {
+				orgScores[r] = [];
+				for (var c = 0; c < pCount; c++) {
+					var score = parseFloat((snap.scores[r] && snap.scores[r][c]) || 0) || 0;
+					orgScores[r][c] = (score - settings.repay) / 1000;
+				}
+
+				var idxRow = orgScores[r].map(function(s, i){ return {score: s, index: i}; })
+				idxRow.sort(function(a, b){ return b.score - a.score; }); // 降順
+				for (var m = 0; m < idxRow.length; m++) {
+					var pIdx = idxRow[m].index;
+					var uma = settings.uma[m] || 0;
+					finalScores[r] = [];
+					finalScores[r][pIdx] = orgScores[r][pIdx] + uma;
+					if (m === 0) finalScores[r][pIdx] += oka; // 1位にはオカを加算
+					if (typeof finalSums[pIdx] === 'undefined') finalSums[pIdx] = 0;
+					finalSums[pIdx] += finalScores[r][pIdx];
+					console.log('Player ' + snap.players[pIdx] + ': Score=' + orgScores[r][pIdx].toFixed(2) + ', Uma=' + uma +', Final=' + finalScores[r][pIdx].toFixed(2));
+				}
+			}
+			
+			for (var p = 0; p < pCount; p++) {
+				var chip = parseFloat((snap.chips && snap.chips[p]) || 0) || 0;
+				chipGold[p] = chip * settings.chipRate;
+				console.log('Player ' + snap.players[p] + ': Chip=' + chip + ', ChipScore=' + chipGold[p].toFixed(2));
+
+				scoreGold[p] = finalSums[p] * settings.scoreRate;
+				console.log('Player ' + snap.players[p] + ': ScoreSum=' + finalSums[p].toFixed(2) + ', ScoreGold=' + scoreGold[p].toFixed(2));
+
+				totalGold[p] = chipGold[p] + scoreGold[p];
+				console.log('Player ' + snap.players[p] + ': TotalGold=' + totalGold[p].toFixed(2));
+			}
+
+			for (var i = 0; i < finalSums.length; i++) {
+				console.log('Player ' + snap.players[i] + ': ' + finalSums[i].toFixed(2));
+			}
+
+			// 結果をページに表示
+			var resultsEl = document.getElementById('results');
+			if (resultsEl) {
+				var names = snap.players && snap.players.length ? snap.players : Array.from({length:pCount}, function(_,i){ return 'P'+(i+1); });
+				var lines = [];
+				for (var p = 0; p < pCount; p++) {
+					lines.push(names[p] + ': FinalSum=' + (finalSums[p]||0).toFixed(2) + ', ChipGold=' + (chipGold[p]||0).toFixed(2) + ', ScoreGold=' + (scoreGold[p]||0).toFixed(2) + ', Total=' + (totalGold[p]||0).toFixed(2));
+				}
+				resultsEl.textContent = lines.join('\n');
+			}
+		}
+
+		// Add ボタン: addScoreRow を呼ぶ
+		addBtn.addEventListener('click', addScoreRow);
+
+		// 切替ボタン（プレイヤー数切替と Uma 入力表示の同期）
+		yonmaBtn.addEventListener('click', function(){ rebuildTable(4); setUmaInputs(4); });
+		sanmaBtn.addEventListener('click', function(){ rebuildTable(3); setUmaInputs(3); });
+
+		// calc ボタン: 集計処理を行う場所（実装は calculateScores() 内）
+		calcBtn.addEventListener('click', function(){
+			calculateScores();
+		});
+
+		// 初期化: テーブルを現在の playerCount に合わせる（スナップショット保持）
+		rebuildTable(playerCount);
+		// 初期表示: playerCount に応じて Uma 入力を表示
+		setUmaInputs(playerCount);
+
+		
+	})();
+	</script>
+</body>
+
+</html>
